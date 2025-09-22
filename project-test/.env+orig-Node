@@ -1,0 +1,5 @@
+MYSQLDB_HOST = db 
+MYSQLDB_USER = admin   
+MYSQLDB_PASSWORD = admin
+MYSQLDB_DATABASE = usuarios
+MYSQL_ROOT_PASSWORD = redhat

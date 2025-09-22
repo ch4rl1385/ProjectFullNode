@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.0
+    env_file: ./.env
+    environment:  
+      MYSQL_ROOT_PASSWORD: $MYSQL_ROOT_PASSWORD
+      MYSQL_DATABASE: $MYSQLDB_DATABASE
+      MYSQL_USER: $MYSQLDB_USER
+      MYSQL_PASSWORD: $MYSQLDB_PASSWORD
+    healthcheck:
+      test: ["CMD", "sh", "-c", "mysqladmin ping -p$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - backend
+        
+  app:
+    build: .
+    env_file: ./.env
+    environment:    
+            DB_HOST: $MYSQLDB_HOST
+            DB_USER: $MYSQLDB_USER
+            DB_PASSWORD: $MYSQLDB_PASSWORD
+            DB_NAME: $MYSQLDB_DATABASE
+    ports:
+      - "4000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+        
+networks:
+  backend:    
+    driver: bridge  
+    ipam:
+      config:
+        - subnet: 192.168.0.0/24 
+          gateway: 192.168.0.1
+volumes:
+  db_data:
