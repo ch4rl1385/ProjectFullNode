@@ -1,0 +1,63 @@
+services:
+  app:
+    container_name: app-node
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: ./.env
+    environment:
+      user: $user
+      host: $host
+      password: $password
+      port: $port
+      database: $database
+    depends_on:
+       db:
+          condition: service_healthy 
+    ports:
+      - "4000:3000" 
+    networks:
+      - test1
+
+  db:
+    image: postgres:latest
+    container_name: bd
+    env_file: ./.env
+    environment:
+       POSTGRES_USER : $user
+       POSTGRES_PASSWORD: $password
+       POSTGRES_DB: $database
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - test1
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5  
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    networks:
+      - test1
+
+networks:
+  test1:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.0.0/24 
+    
+volumes:
+  db_data:
